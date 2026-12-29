@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#1a1220">
+  <meta name="theme-color" content="#b9382c">
   <title>Roti Canai 守卫战</title>
   <style>
 * {
@@ -73,6 +73,7 @@ html, body {
     inset 0 -4px 0 #7a1c19;
   padding: 6px 116px 6px 12px;
   margin-bottom: 12px;
+  flex-shrink: 0;
 }
 
 .marquee-actions {
@@ -175,19 +176,6 @@ html, body {
   cursor: pointer;
 }
 
-.rotate-tip {
-  display: none;
-  margin-top: 10px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 700;
-  color: #ffe88c;
-  background: #231521;
-  border: 3px solid #6b433a;
-  padding: 6px 10px;
-  text-shadow: 2px 2px 0 #0e070e;
-}
-
 .cabinet-footer {
   display: flex;
   flex-wrap: wrap;
@@ -207,29 +195,43 @@ html, body {
   text-shadow: 2px 2px 0 #0e070e;
 }
 
-/* Narrow portrait phone view */
-@media (max-width: 640px) and (orientation: portrait) {
+/* Mobile & Compact Screens (Portrait OR Landscape): TRUE 100% EDGE-TO-EDGE FULL SCREEN! */
+@media (max-width: 900px), (max-height: 540px) {
+  html, body {
+    background: #120912;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+
   .arcade-shell {
-    padding: 6px;
+    max-width: none;
+    width: 100%;
+    height: 100%;
+    padding: 0;
   }
 
   .cabinet-bezel {
-    padding: 8px 8px 10px;
-    border-width: 4px;
-    box-shadow:
-      inset 0 0 0 3px #6b433a,
-      0 6px 0 #0d070e;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    background: #120912;
   }
 
   .marquee {
-    padding: 5px 86px 5px 8px;
-    margin-bottom: 8px;
-    gap: 6px;
+    margin-bottom: 0;
+    border-width: 0 0 3px 0;
+    padding: 6px 96px 6px 10px;
+    min-height: 40px;
     justify-content: flex-start;
+    gap: 8px;
   }
 
   .marquee h1 {
-    font-size: 13px;
+    font-size: 15px;
     letter-spacing: 1px;
     text-shadow: 2px 2px 0 #260f0d;
   }
@@ -241,86 +243,27 @@ html, body {
   .lang-btn,
   .icon-btn {
     font-size: 12px;
-    padding: 2px 6px;
+    padding: 3px 8px;
     border-width: 2px;
   }
 
   .screen-frame {
-    box-shadow:
-      0 0 0 3px #8f6241,
-      0 0 0 6px #120912;
-  }
-
-  .rotate-tip {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border: 0;
+    box-shadow: none;
     display: block;
   }
 
-  .cabinet-footer {
-    gap: 8px;
-    margin-top: 8px;
-  }
-
-  .hint {
-    font-size: 11px;
-    padding: 2px 6px;
-  }
-}
-
-/* Short landscape phone view — fit entire 16:9 canvas with zero clipping! */
-@media (max-height: 540px) {
-  .arcade-shell {
-    padding: 4px;
-    max-width: 100%;
-  }
-
-  .cabinet-bezel {
-    padding: 6px 8px;
-    border-width: 4px;
-    box-shadow:
-      inset 0 0 0 2px #6b433a,
-      0 4px 0 #0d070e;
-  }
-
-  .marquee {
-    padding: 3px 96px 3px 10px;
-    margin-bottom: 6px;
-    border-width: 3px;
-  }
-
-  .marquee h1 {
-    font-size: 14px;
-    letter-spacing: 1px;
-    text-shadow: 2px 2px 0 #260f0d;
-  }
-
-  .marquee-dot {
-    width: 7px;
-    height: 7px;
-  }
-
-  .lang-btn,
-  .icon-btn {
-    font-size: 11px;
-    padding: 2px 6px;
-    border-width: 2px;
-  }
-
-  .screen-frame {
-    border-width: 3px;
-    box-shadow:
-      0 0 0 2px #8f6241,
-      0 0 0 5px #120912;
-  }
-
   #gameCanvas {
-    height: calc(100dvh - 68px);
-    width: auto;
-    max-width: 100%;
-    margin: 0 auto;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
   }
 
-  .cabinet-footer,
-  .rotate-tip {
+  .cabinet-footer {
     display: none;
   }
 }
@@ -343,8 +286,6 @@ html, body {
       <div class="screen-frame">
         <canvas id="gameCanvas" width="960" height="540"></canvas>
       </div>
-
-      <div class="rotate-tip" id="rotateTip">📱 横屏游玩画面更大更爽!</div>
 
       <div class="cabinet-footer">
         <span class="hint" id="hintAim">🖱️ 鼠标/触屏 瞄准射击</span>
@@ -1092,39 +1033,43 @@ function drawDitherBand(ctx, x, y, w, h, colorA, colorB, density = 0.5) {
 }
 
 function drawSky(ctx, time, crowThreat = 0) {
-  // Malaysian warm late-afternoon sky (shifts slightly more dramatic when crows swarm)
+  const cw = ctx.canvas.width;
+  const ch = ctx.canvas.height;
+  // Malaysian warm late-afternoon sky dynamically scaled to any portrait or landscape canvas!
   const bands = crowThreat > 0.45
     ? ["#3b5d8a", "#5278a3", "#7399ba", "#a3bcd1", "#f0c990"]
     : ["#3d84c6", "#58a4dc", "#7ec3eb", "#b7e1f4", "#fae0a8"];
 
-  const bandH = 38;
-  px(ctx, 0, 0, WORLD_W, bandH, bands[0]);
-  drawDitherBand(ctx, 0, bandH, WORLD_W, 8, bands[0], bands[1], 0.5);
-  px(ctx, 0, bandH + 8, WORLD_W, bandH - 8, bands[1]);
-  drawDitherBand(ctx, 0, bandH * 2, WORLD_W, 8, bands[1], bands[2], 0.5);
-  px(ctx, 0, bandH * 2 + 8, WORLD_W, bandH - 8, bands[2]);
-  drawDitherBand(ctx, 0, bandH * 3, WORLD_W, 8, bands[2], bands[3], 0.5);
-  px(ctx, 0, bandH * 3 + 8, WORLD_W, bandH - 8, bands[3]);
-  drawDitherBand(ctx, 0, bandH * 4, WORLD_W, 10, bands[3], bands[4], 0.5);
-  px(ctx, 0, bandH * 4 + 10, WORLD_W, WORLD_H - (bandH * 4 + 10), bands[4]);
+  const skyH = Math.max(180, ch - 60);
+  const bandH = Math.floor(skyH / 4.8);
+  px(ctx, 0, 0, cw, bandH, bands[0]);
+  drawDitherBand(ctx, 0, bandH, cw, 8, bands[0], bands[1], 0.5);
+  px(ctx, 0, bandH + 8, cw, bandH - 8, bands[1]);
+  drawDitherBand(ctx, 0, bandH * 2, cw, 8, bands[1], bands[2], 0.5);
+  px(ctx, 0, bandH * 2 + 8, cw, bandH - 8, bands[2]);
+  drawDitherBand(ctx, 0, bandH * 3, cw, 8, bands[2], bands[3], 0.5);
+  px(ctx, 0, bandH * 3 + 8, cw, bandH - 8, bands[3]);
+  drawDitherBand(ctx, 0, bandH * 4, cw, 10, bands[3], bands[4], 0.5);
+  px(ctx, 0, bandH * 4 + 10, cw, ch - (bandH * 4 + 10), bands[4]);
 
-  // Warm pixel sun (off to upper right)
-  const sunX = 415;
-  const sunY = 48;
+  // Warm pixel sun (upper right)
+  const sunX = Math.round(cw * 0.84);
+  const sunY = Math.round(Math.min(72, ch * 0.16));
   pixelEllipse(ctx, sunX, sunY, 22, 22, "#ffe59c");
   pixelEllipse(ctx, sunX, sunY, 16, 16, "#fff3c4");
   pixelEllipse(ctx, sunX, sunY, 11, 11, "#ffffff");
 
-  // Drifting pixel clouds
+  // Drifting pixel clouds across full sky height
   const cloudDefs = [
-    { base: 30, y: 42, speed: 6, s: 1.0 },
-    { base: 185, y: 28, speed: 4, s: 0.85 },
-    { base: 330, y: 68, speed: 7, s: 1.1 },
-    { base: 95, y: 92, speed: 5, s: 0.75 },
+    { base: 30, yFrac: 0.16, speed: 6, s: 1.0 },
+    { base: 185, yFrac: 0.10, speed: 4, s: 0.85 },
+    { base: 330, yFrac: 0.27, speed: 7, s: 1.1 },
+    { base: 95, yFrac: 0.38, speed: 5, s: 0.8 },
   ];
   for (const c of cloudDefs) {
-    const cx = ((c.base + time * c.speed) % (WORLD_W + 100)) - 50;
-    drawPixelCloud(ctx, cx, c.y, c.s, crowThreat > 0.45 ? "#e2e6ef" : "#fffaf0");
+    const cx = ((c.base + time * c.speed) % (cw + 100)) - 50;
+    const cy = Math.round(Math.min(skyH - 45, ch * c.yFrac));
+    drawPixelCloud(ctx, cx, cy, c.s, crowThreat > 0.45 ? "#e2e6ef" : "#fffaf0");
   }
 }
 
@@ -1169,17 +1114,24 @@ function drawPalmTree(ctx, x, groundY, height, lean = 1) {
 }
 
 function drawShophouseRow(ctx, baseY) {
-  // Iconic Malaysian pastel shophouses in the background
-  const houses = [
-    { x: -6, w: 68, h: 74, wall: "#e8b48c", trim: "#c7855c", roof: "#a84432", win: "#4a6178" },
-    { x: 62, w: 72, h: 86, wall: "#a8d4c8", trim: "#73a698", roof: "#8f3b2e", win: "#3f5369" },
-    { x: 134, w: 64, h: 70, wall: "#f2d896", trim: "#cca95e", roof: "#a64c33", win: "#465c73" },
-    { x: 292, w: 70, h: 76, wall: "#d4b5d9", trim: "#a382aa", roof: "#87382c", win: "#3f5369" },
-    { x: 362, w: 66, h: 84, wall: "#f0c1b4", trim: "#c78e7f", roof: "#a84432", win: "#4a6178" },
-    { x: 428, w: 60, h: 72, wall: "#b8d0e8", trim: "#84a4c4", roof: "#8f3b2e", win: "#3f5369" },
+  const cw = ctx.canvas.width;
+  // Tile Malaysian pastel shophouses cleanly across ANY screen width (portrait 270 -> ultra-wide 620!)
+  const palette = [
+    { w: 68, h: 74, wall: "#e8b48c", trim: "#c7855c", roof: "#a84432", win: "#4a6178" },
+    { w: 72, h: 86, wall: "#a8d4c8", trim: "#73a698", roof: "#8f3b2e", win: "#3f5369" },
+    { w: 64, h: 70, wall: "#f2d896", trim: "#cca95e", roof: "#a64c33", win: "#465c73" },
+    { w: 70, h: 76, wall: "#d4b5d9", trim: "#a382aa", roof: "#87382c", win: "#3f5369" },
+    { w: 66, h: 84, wall: "#f0c1b4", trim: "#c78e7f", roof: "#a84432", win: "#4a6178" },
+    { w: 60, h: 72, wall: "#b8d0e8", trim: "#84a4c4", roof: "#8f3b2e", win: "#3f5369" },
   ];
 
-  for (const h of houses) {
+  let curX = -6;
+  let idx = 0;
+  while (curX < cw + 10) {
+    const tpl = palette[idx % palette.length];
+    const h = { ...tpl, x: curX };
+    curX += tpl.w;
+    idx++;
     const top = baseY - h.h;
     // Wall & outline
     px(ctx, h.x, top, h.w, h.h, "#2b1d21");
@@ -1204,7 +1156,6 @@ function drawShophouseRow(ctx, baseY) {
       px(ctx, wx + 2, wy + 6, 12, 1, "#2f4052");
       px(ctx, wx + 2, wy + 10, 12, 1, "#2f4052");
       px(ctx, wx + 2, wy + 14, 12, 1, "#2f4052");
-      // Wooden shutters
       px(ctx, wx - 3, wy, 3, 20, h.trim);
       px(ctx, wx + 16, wy, 3, 20, h.trim);
     }
@@ -1243,8 +1194,8 @@ function drawMamakSignText(ctx, x, y, scale, color, shadow) {
   }
 }
 
-function drawMamakStall(ctx, cx, groundY, time, wide = false) {
-  const stallW = wide ? 248 : 148;
+function drawMamakStall(ctx, cx, groundY, time, wide = false, customWidth = 0) {
+  const stallW = customWidth || (wide ? 248 : 148);
   const x0 = Math.round(cx - stallW / 2);
   const roofY = wide ? groundY - 110 : groundY - 96;
   const counterY = groundY - (wide ? 28 : 30);
@@ -1288,7 +1239,7 @@ function drawMamakStall(ctx, cx, groundY, time, wide = false) {
 
 function drawMamakCounter(ctx, layout, time) {
   const { x0, stallW, counterY } = layout;
-  const counterH = WORLD_H - counterY;
+  const counterH = ctx.canvas.height - counterY;
 
   // Main tiled stall cart front
   px(ctx, x0, counterY, stallW, counterH, "#241112");
@@ -1878,22 +1829,24 @@ function drawPixelHeart(ctx, x, y, filled) {
 }
 
 function drawStreet(ctx, y) {
+  const cw = ctx.canvas.width;
+  const ch = ctx.canvas.height;
   // Kakilima sidewalk curb
-  px(ctx, 0, y, WORLD_W, 5, "#2b1d21");
-  px(ctx, 0, y + 1, WORLD_W, 4, "#c9bba2");
-  for (let sx = 0; sx < WORLD_W; sx += 24) {
+  px(ctx, 0, y, cw, 5, "#2b1d21");
+  px(ctx, 0, y + 1, cw, 4, "#c9bba2");
+  for (let sx = 0; sx < cw; sx += 24) {
     px(ctx, sx, y + 1, 2, 4, "#9e8f77");
   }
   // Asphalt road with pixel dashes
-  px(ctx, 0, y + 5, WORLD_W, WORLD_H - y - 5, "#4a444f");
-  px(ctx, 0, y + 5, WORLD_W, 3, "#36313b");
-  for (let rx = 12; rx < WORLD_W; rx += 46) {
+  px(ctx, 0, y + 5, cw, ch - y - 5, "#4a444f");
+  px(ctx, 0, y + 5, cw, 3, "#36313b");
+  for (let rx = 12; rx < cw; rx += 46) {
     px(ctx, rx, y + 22, 24, 4, "#e6c365");
   }
   // Subtle pixel road grain
-  for (let i = 0; i < 40; i++) {
-    const gx = (i * 73) % WORLD_W;
-    const gy = y + 9 + ((i * 29) % Math.max(8, WORLD_H - y - 14));
+  for (let i = 0; i < 48; i++) {
+    const gx = (i * 73) % cw;
+    const gy = y + 9 + ((i * 29) % Math.max(8, ch - y - 14));
     px(ctx, gx, gy, 2, 1, i % 2 === 0 ? "#5a5361" : "#3a3540");
   }
 }
@@ -1944,19 +1897,115 @@ window.PixelArt = {
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
 
-  // Offscreen crisp pixel world buffers (480 x 270 -> exact 2x blit to 960 x 540)
-  // Split into bg (world) and fg (fgWorld) so full-res Q-version Uncle stands cleanly behind the counter!
+  // Dynamic responsive pixel world buffers:
+  // - Desktop: 480x270 -> 960x540 (classic 16:9 arcade cabinet)
+  // - Mobile Portrait: 270x(400..600) -> 540x(800..1200) (TRUE 100% edge-to-edge full screen!)
+  // - Mobile Landscape: (460..640)x270 -> (920..1280)x540 (TRUE 100% edge-to-edge full screen!)
+  let worldW = WORLD_W;
+  let worldH = WORLD_H;
+  let isPortrait = false;
+
   const world = document.createElement("canvas");
-  world.width = WORLD_W;
-  world.height = WORLD_H;
+  world.width = worldW;
+  world.height = worldH;
   const wCtx = world.getContext("2d");
   wCtx.imageSmoothingEnabled = false;
 
   const fgWorld = document.createElement("canvas");
-  fgWorld.width = WORLD_W;
-  fgWorld.height = WORLD_H;
+  fgWorld.width = worldW;
+  fgWorld.height = worldH;
   const fgCtx = fgWorld.getContext("2d");
   fgCtx.imageSmoothingEnabled = false;
+
+  function getLayout() {
+    const streetY = worldH - 68;
+    const playGroundY = worldH - 36;
+    const playCounterY = playGroundY - 28;
+    const playStallCx = Math.round(worldW / 2);
+    const playStallW = isPortrait ? 188 : 248;
+    const playRoofTopY = playGroundY - 110;
+    const rotiCatchY = playCounterY - 16;
+    const crowFloorY = playCounterY + 12;
+
+    const cutGroundY = worldH - 46;
+    const cutCounterY = cutGroundY - 30;
+    const cutStallCx = isPortrait ? Math.round(worldW * 0.67) : Math.round(worldW * 0.74);
+    const cutStallW = isPortrait ? 132 : 148;
+    const cutWalkStartX = -32;
+    const cutWalkEndX = isPortrait ? 60 : Math.round(worldW * 0.31);
+    const cutFootWorldY = cutGroundY + 8;
+
+    return {
+      streetY,
+      playGroundY,
+      playCounterY,
+      playStallCx,
+      playStallW,
+      playRoofTopY,
+      rotiCatchY,
+      crowFloorY,
+      cutGroundY,
+      cutCounterY,
+      cutStallCx,
+      cutStallW,
+      cutWalkStartX,
+      cutWalkEndX,
+      cutFootWorldY,
+    };
+  }
+
+  function syncViewportSize() {
+    const isDesktop = window.innerWidth > 900 && window.innerHeight > 540;
+    let newW = WORLD_W;
+    let newH = WORLD_H;
+    let newPortrait = false;
+
+    if (!isDesktop) {
+      const frame = canvas.parentElement;
+      const rw = Math.max(1, (frame ? frame.clientWidth : window.innerWidth));
+      const rh = Math.max(1, (frame ? frame.clientHeight : window.innerHeight - 40));
+      if (rw < rh) {
+        newPortrait = true;
+        newW = 270;
+        newH = Math.max(400, Math.min(600, Math.round(270 * (rh / rw))));
+      } else {
+        newPortrait = false;
+        newH = 270;
+        newW = Math.max(460, Math.min(640, Math.round(270 * (rw / rh))));
+      }
+    }
+
+    if (newW !== worldW || newH !== worldH || newPortrait !== isPortrait) {
+      worldW = newW;
+      worldH = newH;
+      isPortrait = newPortrait;
+
+      world.width = worldW;
+      world.height = worldH;
+      wCtx.imageSmoothingEnabled = false;
+
+      fgWorld.width = worldW;
+      fgWorld.height = worldH;
+      fgCtx.imageSmoothingEnabled = false;
+
+      canvas.width = worldW * 2;
+      canvas.height = worldH * 2;
+      ctx.imageSmoothingEnabled = false;
+
+      // Re-anchor live coordinates cleanly when rotating phone mid-game
+      const L = getLayout();
+      aimX = Math.max(0, Math.min(worldW, aimX));
+      aimY = Math.max(0, Math.min(worldH, aimY));
+      if (!roti.airborne) {
+        roti.x = L.playStallCx;
+        roti.y = L.rotiCatchY;
+      }
+    }
+  }
+
+  window.addEventListener("resize", syncViewportSize);
+  window.addEventListener("orientationchange", () => setTimeout(syncViewportSize, 80));
+  document.addEventListener("fullscreenchange", () => setTimeout(syncViewportSize, 80));
 
   const audio = new AudioManager();
   window.__rotiAudio = audio;
@@ -2249,7 +2298,8 @@ window.PixelArt = {
     uncle.whipYankPlayed = false;
     uncle.tebarSubState = "press";
     uncle.catchDip = 0;
-    cutRoti = { x: 356, y: 186, vy: 0, radiusX: 12, spin: 0, stage: "press", tilt: 0, whipVel: 0, yankH: 18, airborne: false, stolen: false };
+    const L = getLayout();
+    cutRoti = { x: L.cutStallCx, y: L.cutCounterY - 8, vy: 0, radiusX: 12, spin: 0, stage: "press", tilt: 0, whipVel: 0, yankH: 18, airborne: false, stolen: false };
     audio.setBgmMode("menu");
     audio.start();
     updateCursorClass();
@@ -2287,8 +2337,9 @@ window.PixelArt = {
     uncle.tebarSubState = "press";
     uncle.catchDip = 0;
 
-    roti.x = WORLD_W / 2;
-    roti.y = 194;
+    const L = getLayout();
+    roti.x = L.playStallCx;
+    roti.y = L.rotiCatchY + 4;
     roti.vx = 0;
     roti.vy = 0;
     roti.radiusX = 12;
@@ -2301,8 +2352,8 @@ window.PixelArt = {
     roti.stolen = false;
     roti.respawnTimer = 0;
 
-    aimX = WORLD_W / 2;
-    aimY = 120;
+    aimX = worldW / 2;
+    aimY = Math.round(L.streetY * 0.55);
     shooterFacingRight = false;
     audio.setBgmMode("action");
     audio.rifleReady();
@@ -2351,27 +2402,30 @@ window.PixelArt = {
   }
 
   function spawnCrow() {
+    const L = getLayout();
+    const skySpan = Math.max(90, L.playRoofTopY - 36);
     const mode = Math.random();
     let x, y, facing;
     if (mode < 0.36) {
       // From far left sky
       x = -22;
-      y = 26 + Math.random() * 90;
+      y = 26 + Math.random() * skySpan * 0.72;
       facing = 1;
     } else if (mode < 0.72) {
       // From far right sky
-      x = WORLD_W + 22;
-      y = 26 + Math.random() * 90;
+      x = worldW + 22;
+      y = 26 + Math.random() * skySpan * 0.72;
       facing = -1;
     } else {
       // Swoop down from upper-distant sky behind the stall
-      x = 90 + Math.random() * (WORLD_W - 180);
+      const margin = Math.min(70, worldW * 0.18);
+      x = margin + Math.random() * (worldW - margin * 2);
       y = -20;
-      facing = x < WORLD_W / 2 ? 1 : -1;
+      facing = x < worldW / 2 ? 1 : -1;
     }
 
     const difficulty = Math.min(1, score / 2800 + tossCount * 0.04);
-    const speed = 52 + difficulty * 55 + Math.random() * 20;
+    const speed = (isPortrait ? 48 : 52) + difficulty * 55 + Math.random() * 20;
 
     crows.push({
       x,
@@ -2391,18 +2445,21 @@ window.PixelArt = {
   }
 
   function launchRoti(targetRoti, baseY, peakBoost) {
+    const L = getLayout();
     targetRoti.airborne = true;
     targetRoti.stolen = false;
     targetRoti.stage = "air";
     targetRoti.tilt = 0;
     targetRoti.whipVel = 0;
     targetRoti.radiusX = 21 + Math.min(3, Math.floor(peakBoost * 0.4));
-    // Authentic wide thin Roti Canai flung WAY UP HIGH into the sky (capped safely around y=55..140)
-    const desiredPeak = Math.max(54, 134 - peakBoost * 8);
-    const g = 185;
-    const height = Math.max(50, baseY - desiredPeak);
+    // Flung WAY UP HIGH into the available sky (soars dramatically high in tall portrait mode!)
+    const minPeak = isPortrait ? 72 : 54;
+    const startPeak = isPortrait ? Math.max(120, L.playRoofTopY - 120) : 134;
+    const desiredPeak = Math.max(minPeak, startPeak - peakBoost * (isPortrait ? 14 : 8));
+    const g = isPortrait ? 240 : 185;
+    const height = Math.max(60, baseY - desiredPeak);
     targetRoti.vy = -Math.sqrt(2 * g * height);
-    targetRoti.vx = (Math.random() - 0.5) * 32;
+    targetRoti.vx = (Math.random() - 0.5) * (isPortrait ? 24 : 32);
     uncle.mode = "tossing";
     uncle.lookUp = true;
     audio.doughToss();
@@ -2505,14 +2562,15 @@ window.PixelArt = {
   // Computes back-view shooter position, left/right flip following crosshair (with hysteresis),
   // subtle pitch tilt toward crosshair, and exact barrel muzzle tip in 480x270 world coords!
   function getShooterPose() {
-    const targetH = 224;
+    const targetH = isPortrait ? 208 : 224;
     const img = charBackSprites[selectedChar];
     const dw = (img && img.complete && img.naturalWidth > 0)
       ? Math.round(img.width * (targetH / img.height))
-      : 214;
+      : 204;
 
-    const baseX = Math.round(685 + (aimX - WORLD_W / 2) * 0.20);
-    const baseY = 544 + Math.round(recoil * 10);
+    const anchorFrac = isPortrait ? 0.77 : 0.715;
+    const baseX = Math.round(canvas.width * anchorFrac + (aimX - worldW / 2) * (isPortrait ? 0.16 : 0.20));
+    const baseY = canvas.height + 4 + Math.round(recoil * 10);
     const aimSx = aimX * 2;
     const aimSy = aimY * 2;
 
@@ -2674,6 +2732,7 @@ window.PixelArt = {
   }
 
   function updateCutscene(dt) {
+    const L = getLayout();
     cutTime += dt;
     uncle.catchDip = Math.max(0, uncle.catchDip - dt);
 
@@ -2683,8 +2742,8 @@ window.PixelArt = {
       if (cutStepTimer <= 0) {
         audio.step();
         const walkProgress = Math.min(1, cutTime / 2.6);
-        const fx = -40 + walkProgress * 188;
-        spawnParticles(fx - 4, 232, ["#e8d9bd", "#c9bba2"], 2, 20);
+        const fx = L.cutWalkStartX + walkProgress * (L.cutWalkEndX - L.cutWalkStartX);
+        spawnParticles(fx - 4, L.cutFootWorldY, ["#e8d9bd", "#c9bba2"], 2, 20);
         cutStepTimer = 0.29;
       }
     }
@@ -2692,7 +2751,7 @@ window.PixelArt = {
     // Uncle performs authentic Malaysian *tebar* whipping & high tossing!
     if (!cutRoti.airborne) {
       uncle.mode = "spinning";
-      const readyToToss = stepTebarWhip(dt, cutRoti, 356, 194, cutTossCount === 0 ? 3 : 2, 1.32);
+      const readyToToss = stepTebarWhip(dt, cutRoti, L.cutStallCx, L.cutCounterY, cutTossCount === 0 ? 3 : 2, 1.32);
       if (readyToToss) {
         cutTossCount++;
         cutRoti.stage = "air";
@@ -2700,18 +2759,18 @@ window.PixelArt = {
         cutRoti.radiusX = 21;
         cutRoti.tilt = 0;
         cutRoti.whipVel = 0;
-        cutRoti.vy = cutTossCount >= 2 ? -255 : -190;
+        cutRoti.vy = cutTossCount >= 2 ? (isPortrait ? -300 : -255) : (isPortrait ? -235 : -190);
         cutRoti.vx = 0;
         uncle.mode = "tossing";
         audio.doughToss();
       }
     } else {
-      cutRoti.vy += 200 * dt;
+      cutRoti.vy += (isPortrait ? 240 : 200) * dt;
       cutRoti.y += cutRoti.vy * dt;
       cutRoti.spin += dt * 18;
       if (cutRoti.vy > 0 && uncle.mode === "tossing") uncle.mode = "watching";
-      if (cutRoti.y >= 186) {
-        cutRoti.y = 186;
+      if (cutRoti.y >= L.cutCounterY - 8) {
+        cutRoti.y = L.cutCounterY - 8;
         cutRoti.airborne = false;
         cutRoti.vy = 0;
         cutRoti.stage = "whip";
@@ -2719,6 +2778,7 @@ window.PixelArt = {
         uncle.whipCount = 0;
         uncle.whipPhase = 0;
         uncle.whipSlapPlayed = false;
+        uncle.whipYankPlayed = false;
       }
     }
 
@@ -2728,17 +2788,21 @@ window.PixelArt = {
         audio.crowCaw();
         cutCawPlayed = true;
       }
+      const xStart = isPortrait ? 30 : Math.round(worldW * 0.54);
+      const xSpan = isPortrait ? worldW - 60 : Math.round(worldW * 0.42);
+      const skyTargetBase = isPortrait ? 55 : 36;
+      const skyTargetSpan = isPortrait ? Math.max(90, L.cutCounterY - 220) : 66;
       for (let i = 0; i < 12; i++) {
         cutCrows.push({
-          x: 260 + Math.random() * 210,
+          x: xStart + Math.random() * xSpan,
           y: -15 - Math.random() * 70,
           vx: -18 + Math.random() * 36,
-          vy: 42 + Math.random() * 28,
+          vy: (isPortrait ? 75 : 42) + Math.random() * 32,
           facing: Math.random() > 0.5 ? 1 : -1,
           flapPhase: Math.random() * 6,
           state: "swooping",
           alpha: 1,
-          targetY: 36 + Math.random() * 66,
+          targetY: skyTargetBase + Math.random() * skyTargetSpan,
         });
       }
     }
@@ -2768,6 +2832,7 @@ window.PixelArt = {
   }
 
   function updatePlaying(dt) {
+    const L = getLayout();
     uncle.catchDip = Math.max(0, uncle.catchDip - dt);
 
     // Update Uncle state machine
@@ -2789,8 +2854,8 @@ window.PixelArt = {
         roti.airborne = false;
         roti.stage = "press";
         roti.radiusX = 12;
-        roti.x = WORLD_W / 2;
-        roti.y = 194;
+        roti.x = L.playStallCx;
+        roti.y = L.rotiCatchY + 4;
         roti.vx = 0;
         roti.vy = 0;
       }
@@ -2799,28 +2864,31 @@ window.PixelArt = {
       // Snappy ~0.75s Penang 2:11–2:15 whip-slap burst (3 cycles on fresh dough, 2 after catch)
       const whipsNeeded = tossCount === 0 ? 3 : 2;
       const whipSpeed = Math.min(1.65, 1.28 + tossCount * 0.04);
-      if (stepTebarWhip(dt, roti, WORLD_W / 2, 206, whipsNeeded, whipSpeed)) {
+      if (stepTebarWhip(dt, roti, L.playStallCx, L.playCounterY, whipsNeeded, whipSpeed)) {
         tossCount++;
         launchRoti(roti, roti.y, tossCount);
       }
     } else if (roti.airborne && !roti.stolen) {
-      const g = 185;
+      const g = isPortrait ? 240 : 185;
       roti.vy += g * dt;
       roti.x += roti.vx * dt;
       roti.y += roti.vy * dt;
       roti.spin += dt * 16;
       // Keep Roti comfortably in horizontal range so crows & player always have fair sightlines
-      if (roti.x < 120) { roti.x = 120; roti.vx = Math.abs(roti.vx); }
-      if (roti.x > WORLD_W - 120) { roti.x = WORLD_W - 120; roti.vx = -Math.abs(roti.vx); }
-      if (roti.y < 52) { roti.y = 52; if (roti.vy < 0) roti.vy = 10; }
+      const minX = isPortrait ? 44 : 120;
+      const maxX = worldW - minX;
+      if (roti.x < minX) { roti.x = minX; roti.vx = Math.abs(roti.vx); }
+      if (roti.x > maxX) { roti.x = maxX; roti.vx = -Math.abs(roti.vx); }
+      const ceilY = isPortrait ? 62 : 52;
+      if (roti.y < ceilY) { roti.y = ceilY; if (roti.vy < 0) roti.vy = 10; }
 
       if (roti.vy > 15 && uncle.mode === "tossing") {
         uncle.mode = "watching";
       }
 
       // Uncle catches Roti safely with cushioned dip and goes straight back into tebar whipping!
-      if (roti.y >= 190 && roti.vy > 0) {
-        roti.y = 190;
+      if (roti.y >= L.rotiCatchY && roti.vy > 0) {
+        roti.y = L.rotiCatchY;
         roti.airborne = false;
         roti.stage = "whip";
         roti.vy = 0;
@@ -2836,7 +2904,7 @@ window.PixelArt = {
           isNewBest = true;
           localStorage.setItem(STORAGE_KEY, String(bestScore));
         }
-        spawnPopup(WORLD_W / 2, 168, t("safeCatch"), "#8cf5a5");
+        spawnPopup(L.playStallCx, L.rotiCatchY - 22, t("safeCatch"), "#8cf5a5");
         audio.safeCatch();
       }
     }
@@ -2858,8 +2926,10 @@ window.PixelArt = {
 
       if (c.state === "swooping") {
         // Target airborne Roti Canai (or circle high sky when dough is briefly spinning in hands)
-        const tx = roti.airborne && !roti.stolen ? roti.x : WORLD_W / 2 + Math.sin(globalTime * 1.4 + c.bobSeed) * 130;
-        const ty = roti.airborne && !roti.stolen ? roti.y : 72 + Math.sin(globalTime * 2.1 + c.bobSeed) * 26;
+        const waitSpreadX = isPortrait ? 90 : 130;
+        const waitBaseY = isPortrait ? Math.max(90, L.playRoofTopY * 0.42) : 72;
+        const tx = roti.airborne && !roti.stolen ? roti.x : L.playStallCx + Math.sin(globalTime * 1.4 + c.bobSeed) * waitSpreadX;
+        const ty = roti.airborne && !roti.stolen ? roti.y : waitBaseY + Math.sin(globalTime * 2.1 + c.bobSeed) * 28;
         const dx = tx - c.x;
         const dy = ty - c.y;
         const dist = Math.hypot(dx, dy) || 1;
@@ -2870,7 +2940,7 @@ window.PixelArt = {
         c.y += c.vy * dt;
 
         // Snatch check: only when Roti is airborne and flying higher than Uncle's hands!
-        if (roti.airborne && !roti.stolen && roti.y < 168 && dist < 17) {
+        if (roti.airborne && !roti.stolen && roti.y < L.rotiCatchY - 22 && dist < 17) {
           c.state = "escaping";
           c.vx = c.facing * 125;
           c.vy = -110;
@@ -2883,21 +2953,21 @@ window.PixelArt = {
           uncle.shockTime = 0;
           screenShake = 6;
           hitFlash = 0.35;
-          spawnPopup(WORLD_W / 2, 112, t("stolen"), "#ff7059");
+          spawnPopup(L.playStallCx, L.playRoofTopY - 12, t("stolen"), "#ff7059");
           audio.uncleShock();
         }
       } else if (c.state === "escaping") {
         c.x += c.vx * dt;
         c.y += c.vy * dt;
-        if (c.y < -40 || c.x < -50 || c.x > WORLD_W + 50) {
+        if (c.y < -40 || c.x < -50 || c.x > worldW + 50) {
           crows.splice(i, 1);
         }
       } else if (c.state === "falling") {
         c.vy += 290 * dt;
         c.x += c.vx * dt;
         c.y += c.vy * dt;
-        if (c.y >= 218) {
-          c.y = 218;
+        if (c.y >= L.crowFloorY) {
+          c.y = L.crowFloorY;
           c.vy = 0;
           c.vx = 0;
           c.state = "fading";
@@ -2905,7 +2975,6 @@ window.PixelArt = {
         }
       } else if (c.state === "fading") {
         c.fadeTimer += dt;
-        // Gradually fade away until completely gone! (Discrete retro pixel fade feel)
         const rawAlpha = Math.max(0, 1 - c.fadeTimer / 1.35);
         c.alpha = Math.floor(rawAlpha * 8) / 8;
         if (rawAlpha <= 0) {
@@ -2997,7 +3066,8 @@ window.PixelArt = {
 
   function render() {
     uiButtons = [];
-    fgCtx.clearRect(0, 0, WORLD_W, WORLD_H);
+    const L = getLayout();
+    fgCtx.clearRect(0, 0, worldW, worldH);
 
     // Calculate screen shake once so bg, full-res Uncle, and fg stay locked together!
     let shakeX = 0;
@@ -3010,21 +3080,21 @@ window.PixelArt = {
     let stallLayout = null;
     let uncleLayer = null;
 
-    // 1) Draw background world onto 480x270 integer pixel buffer
+    // 1) Draw background world onto responsive integer pixel buffer
     wCtx.save();
-    wCtx.clearRect(0, 0, WORLD_W, WORLD_H);
+    wCtx.clearRect(0, 0, worldW, worldH);
     if (state === "SELECT") {
       renderSelectWorld(wCtx);
     } else if (state === "CUTSCENE") {
       stallLayout = renderCutsceneBg(wCtx);
-      uncleLayer = { cx: 356 * 2, footY: 446, height: 148 };
+      uncleLayer = { cx: L.cutStallCx * 2, footY: (L.cutGroundY - 1) * 2, height: 148 };
     } else {
       stallLayout = renderFirstPersonBg(wCtx);
-      uncleLayer = { cx: 480, footY: 492, height: 196 };
+      uncleLayer = { cx: L.playStallCx * 2, footY: (L.playGroundY + 12) * 2, height: isPortrait ? 186 : 196 };
     }
     wCtx.restore();
 
-    // 2) Draw foreground world onto 480x270 integer pixel buffer (counter, roti, crows, gun, crosshair)
+    // 2) Draw foreground world onto responsive integer pixel buffer
     fgCtx.save();
     if (state === "CUTSCENE") {
       renderCutsceneFg(fgCtx, stallLayout);
@@ -3050,11 +3120,11 @@ window.PixelArt = {
     // Flash overlays
     if (hitFlash > 0) {
       fgCtx.fillStyle = `rgba(255, 80, 60, ${hitFlash * 0.45})`;
-      fgCtx.fillRect(0, 0, WORLD_W, WORLD_H);
+      fgCtx.fillRect(0, 0, worldW, worldH);
     }
     if (transitionFlash > 0) {
       fgCtx.fillStyle = `rgba(255, 248, 220, ${transitionFlash})`;
-      fgCtx.fillRect(0, 0, WORLD_W, WORLD_H);
+      fgCtx.fillRect(0, 0, worldW, worldH);
     }
     fgCtx.restore();
 
@@ -3117,55 +3187,80 @@ window.PixelArt = {
     ctx.globalAlpha = 1;
   }
 
+  function getSelectMetrics() {
+    if (isPortrait) {
+      const panelX = 10;
+      const panelY = 10;
+      const panelW = worldW - 20;
+      const panelH = worldH - 20;
+      const tile = 68;
+      const gap = 10;
+      const gridW = tile * 3 + gap * 2;
+      const gridX = Math.round((worldW - gridW) / 2);
+      const gridY = 64;
+      const prevY = gridY + tile * 2 + gap + 16;
+      const prevH = Math.max(116, worldH - prevY - 56);
+      const prevW = gridW + 6;
+      const prevX = Math.round((worldW - prevW) / 2);
+      const prevCx = Math.round(worldW / 2);
+      const prevFootY = prevY + prevH - 18;
+      return { panelX, panelY, panelW, panelH, gridX, gridY, tile, gap, prevX, prevY, prevW, prevH, prevCx, prevFootY };
+    }
+    // Centered nicely even on ultra-wide mobile landscape (worldW = 480..620)
+    const offsetX = Math.round((worldW - 480) / 2);
+    return {
+      panelX: offsetX + 18, panelY: 18, panelW: 444, panelH: 234,
+      gridX: offsetX + 36, gridY: 66, tile: 68, gap: 12,
+      prevX: offsetX + 298, prevY: 58, prevW: 148, prevH: 152,
+      prevCx: offsetX + 372, prevFootY: 186,
+    };
+  }
+
   function renderSelectWorld(g) {
+    const L = getLayout();
+    const M = getSelectMetrics();
     drawSky(g, globalTime, 0);
-    drawPalmTree(g, 28, 212, 86, 1);
-    drawPalmTree(g, 452, 212, 92, -1);
-    drawShophouseRow(g, 204);
-    drawStreet(g, 204);
+    drawPalmTree(g, 28, L.streetY + 8, 86, 1);
+    drawPalmTree(g, worldW - 28, L.streetY + 8, 92, -1);
+    drawShophouseRow(g, L.streetY);
+    drawStreet(g, L.streetY);
 
-    // Warm translucent backdrop panel behind select area
-    drawPixelBox(g, 18, 18, 444, 234, "rgba(38, 22, 34, 0.88)", "#140912", "#f5c242", "rgba(0,0,0,0.4)");
+    // Warm translucent backdrop panel
+    drawPixelBox(g, M.panelX, M.panelY, M.panelW, M.panelH, "rgba(38, 22, 34, 0.9)", "#140912", "#f5c242", "rgba(0,0,0,0.4)");
 
-    // Live character preview platform on right side
-    drawPixelBox(g, 298, 58, 148, 152, "#322030", "#140912", "#a87e4f");
-    // Spotlight floor ellipse
-    pixelEllipse(g, 372, 186, 36, 7, "rgba(255, 232, 140, 0.25)");
-    pixelEllipse(g, 372, 186, 26, 4, "rgba(0, 0, 0, 0.35)");
+    // Live character preview platform
+    drawPixelBox(g, M.prevX, M.prevY, M.prevW, M.prevH, "#322030", "#140912", "#a87e4f");
+    pixelEllipse(g, M.prevCx, M.prevFootY, 36, 7, "rgba(255, 232, 140, 0.25)");
+    pixelEllipse(g, M.prevCx, M.prevFootY, 26, 4, "rgba(0, 0, 0, 0.35)");
 
-    // 3x2 portrait frame boxes on left side (portraits themselves drawn at full res on 960x540 ctx!)
-    const gridX = 36;
-    const gridY = 66;
-    const tile = 68;
-    const gap = 12;
+    // 3x2 portrait frame boxes
     for (let i = 0; i < 6; i++) {
       const col = i % 3;
       const row = Math.floor(i / 3);
-      const tx = gridX + col * (tile + gap);
-      const ty = gridY + row * (tile + gap);
+      const tx = M.gridX + col * (M.tile + M.gap);
+      const ty = M.gridY + row * (M.tile + M.gap);
       const isSel = i === selectedChar;
       drawPixelBox(
-        g, tx - 3, ty - 3, tile + 6, tile + 6,
+        g, tx - 3, ty - 3, M.tile + 6, M.tile + 6,
         isSel ? "#ffe47a" : "#3a2535",
         "#120810",
         isSel ? "#fff7cc" : "#78534b"
       );
       if (isSel) {
-        // Tiny blinking pixel arrow indicator above selected tile
         const ay = ty - 9 + (Math.sin(globalTime * 8) > 0 ? 1 : 0);
-        px(g, tx + tile / 2 - 4, ay, 8, 2, "#ffe47a");
-        px(g, tx + tile / 2 - 2, ay + 2, 4, 2, "#ffe47a");
-        px(g, tx + tile / 2 - 1, ay + 4, 2, 2, "#ffe47a");
+        px(g, tx + M.tile / 2 - 4, ay, 8, 2, "#ffe47a");
+        px(g, tx + M.tile / 2 - 2, ay + 2, 4, 2, "#ffe47a");
+        px(g, tx + M.tile / 2 - 1, ay + 4, 2, 2, "#ffe47a");
       }
     }
   }
 
   function renderSelectUI(c) {
-    // Draw full-resolution Q-version portraits cleanly on the 960x540 layer
-    const gridX = 36 * 2;
-    const gridY = 66 * 2;
-    const tile = 68 * 2;
-    const gap = 12 * 2;
+    const M = getSelectMetrics();
+    const gridX = M.gridX * 2;
+    const gridY = M.gridY * 2;
+    const tile = M.tile * 2;
+    const gap = M.gap * 2;
 
     c.save();
     c.imageSmoothingEnabled = true;
@@ -3183,14 +3278,14 @@ window.PixelArt = {
     c.restore();
     c.imageSmoothingEnabled = false;
 
-    // Draw large full-resolution selected character cleanly (NO gun shown on Select screen!)
+    // Large full-resolution selected character cleanly (NO gun shown on Select screen!)
     const bob = Math.round(Math.sin(globalTime * 3.5) * 2.5);
-    const previewCx = 372 * 2;
-    const previewFootY = 186 * 2;
+    const previewCx = M.prevCx * 2;
+    const previewFootY = M.prevFootY * 2;
 
     const sprite = charSprites[selectedChar];
     if (sprite && sprite.complete && sprite.naturalWidth > 0) {
-      const targetH = 228;
+      const targetH = isPortrait ? Math.min(336, Math.round(M.prevH * 2 * 0.82)) : 228;
       const dw = Math.round(sprite.width * (targetH / sprite.height));
       c.save();
       c.imageSmoothingEnabled = true;
@@ -3200,10 +3295,13 @@ window.PixelArt = {
       c.imageSmoothingEnabled = false;
     }
 
-    drawPixelText(c, t("selectTitle"), 480, 68, "bold 28px monospace", "#ffe88c", "#1a0b12", "center");
-    drawPixelText(c, t("selectSub"), 316, 466, "bold 14px monospace", "#f7dfab", "#1a0b12", "center");
+    const titleX = Math.round(canvas.width / 2);
+    drawPixelText(c, t("selectTitle"), titleX, isPortrait ? 62 : 68, "bold 28px monospace", "#ffe88c", "#1a0b12", "center");
+    if (!isPortrait) {
+      drawPixelText(c, t("selectSub"), (M.gridX + M.tile * 1.5 + M.gap) * 2, 466, "bold 14px monospace", "#f7dfab", "#1a0b12", "center");
+    }
 
-    // Register 6 portrait tile click areas in 960x540 coords
+    // Register 6 portrait tile click areas
     for (let i = 0; i < 6; i++) {
       const col = i % 3;
       const row = Math.floor(i / 3);
@@ -3220,39 +3318,44 @@ window.PixelArt = {
       });
     }
 
-    // Start button below preview
-    const btn = { id: "start", x: 604, y: 432, w: 280, h: 52 };
+    // Start button
+    const btn = isPortrait
+      ? { id: "start", x: 64, y: canvas.height - 96, w: canvas.width - 128, h: 64 }
+      : { id: "start", x: M.prevX * 2 + 8, y: 432, w: 280, h: 52 };
     const hover = pointerHoverUI === "start";
     drawScreenPixelButton(c, btn.x, btn.y, btn.w, btn.h, t("startBtn"), hover ? "#e8543d" : "#c9382b", "#ffe88c");
     btn.onClick = () => startCutscene();
     uiButtons.push(btn);
 
     if (bestScore > 0) {
-      drawPixelText(c, `${t("bestLabel")}: ${bestScore}`, 744, 152, "bold 16px monospace", "#ffe88c", "#1a0b12", "center");
+      const bestX = isPortrait ? titleX : previewCx;
+      const bestY = isPortrait ? 92 : 152;
+      drawPixelText(c, `${t("bestLabel")}: ${bestScore}`, bestX, bestY, "bold 16px monospace", "#ffe88c", "#1a0b12", "center");
     }
   }
 
   function renderCutsceneBg(g) {
+    const L = getLayout();
     const threat = cutTime > 2.2 ? Math.min(1, (cutTime - 2.2) * 0.8) : 0;
     drawSky(g, globalTime, threat);
-    drawPalmTree(g, 36, 206, 86, 1);
-    drawPalmTree(g, 444, 206, 92, -1);
-    drawShophouseRow(g, 204);
+    drawPalmTree(g, 28, L.streetY + 4, 86, 1);
+    drawPalmTree(g, worldW - 28, L.streetY + 4, 92, -1);
+    drawShophouseRow(g, L.streetY);
 
     // Distant crows swooping in behind stall
     for (const c of cutCrows) {
       drawCrow(g, c);
     }
 
-    drawStreet(g, 204);
+    drawStreet(g, L.streetY);
 
-    // Mamak stall back structure & awning (Uncle stands in front of this, behind counter!)
-    const layout = drawMamakStall(g, 356, 224, globalTime, false);
+    // Mamak stall back structure & awning
+    const layout = drawMamakStall(g, L.cutStallCx, L.cutGroundY, globalTime, false, L.cutStallW);
 
-    // Ground shadow for walking protagonist (protagonist + rifle drawn at full res on 960x540 ctx!)
+    // Ground shadow for walking protagonist
     const walkProgress = Math.min(1, cutTime / 2.6);
-    const charX = Math.round(-40 + walkProgress * 188);
-    pixelEllipse(g, charX, 232, 16, 4, "rgba(0,0,0,0.32)");
+    const charX = Math.round(L.cutWalkStartX + walkProgress * (L.cutWalkEndX - L.cutWalkStartX));
+    pixelEllipse(g, charX, L.cutFootWorldY, 16, 4, "rgba(0,0,0,0.32)");
     return layout;
   }
 
@@ -3439,10 +3542,10 @@ window.PixelArt = {
   }
 
   function renderCutsceneUI(c) {
-    // Draw full-resolution protagonist with smooth natural walk -> crisp full-res rifle shouldering!
+    const L = getLayout();
     const walkProgress = Math.min(1, cutTime / 2.6);
-    const charX = Math.round((-40 + walkProgress * 188) * 2);
-    const footY = 232 * 2;
+    const charX = Math.round((L.cutWalkStartX + walkProgress * (L.cutWalkEndX - L.cutWalkStartX)) * 2);
+    const footY = L.cutFootWorldY * 2;
     const walkAmount = cutTime < 2.35 ? 1 : Math.max(0, 1 - (cutTime - 2.35) / 0.25);
     const stridePhase = cutTime * 9.5;
     const pullingRifle = cutTime >= 4.95;
@@ -3467,7 +3570,7 @@ window.PixelArt = {
     if (cutTime >= 4.35 && cutTime < 5.15) {
       const pop = cutTime < 4.53 ? -8 : 0;
       const bx = charX - 20;
-      const by = 236 + pop;
+      const by = footY - 228 + pop;
       drawScreenPixelBox(c, bx, by, 40, 50, "#fff8e0", "#1a0c12", "#e83546");
       c.fillStyle = "#e83546";
       c.fillRect(charX - 4, by + 9, 8, 20);
@@ -3479,47 +3582,49 @@ window.PixelArt = {
     else if (cutTime < 4.35) caption = t("cut2");
     else caption = t("cut3");
 
-    drawScreenPixelBox(c, 110, 480, 740, 42, "rgba(26, 14, 24, 0.88)", "#120810", "#f5c242");
-    drawPixelText(c, caption, 480, 507, "bold 18px monospace", "#fff2c2", "#120810", "center");
+    const capW = Math.min(740, canvas.width - 24);
+    const capX = Math.round((canvas.width - capW) / 2);
+    const capY = canvas.height - 60;
+    drawScreenPixelBox(c, capX, capY, capW, 44, "rgba(26, 14, 24, 0.9)", "#120810", "#f5c242");
+    drawPixelText(c, caption, Math.round(canvas.width / 2), capY + 28, isPortrait ? "bold 14px monospace" : "bold 18px monospace", "#fff2c2", "#120810", "center");
 
-    const skip = { id: "skip", x: 786, y: 18, w: 156, h: 36 };
+    const skip = { id: "skip", x: canvas.width - 170, y: 16, w: 156, h: 38 };
     drawScreenPixelButton(c, skip.x, skip.y, skip.w, skip.h, t("skipBtn"), "#3d2738", "#ffe88c");
     skip.onClick = () => startGameplay();
     uiButtons.push(skip);
   }
 
   function renderFirstPersonBg(g) {
+    const L = getLayout();
     const activeThreat = crows.filter((c) => c.state === "swooping").length / 5;
     drawSky(g, globalTime, Math.min(1, activeThreat + (uncle.mode === "shocked" ? 0.4 : 0)));
-    drawPalmTree(g, 34, 206, 98, 1);
-    drawPalmTree(g, 446, 206, 102, -1);
-    drawShophouseRow(g, 202);
+    drawPalmTree(g, 28, L.streetY + 4, 98, 1);
+    drawPalmTree(g, worldW - 28, L.streetY + 4, 102, -1);
+    drawShophouseRow(g, L.streetY);
 
     // Distant swooping crows behind stall roof
     for (const c of crows) {
-      if (c.state === "swooping" && c.y < 126) drawCrow(g, c);
+      if (c.state === "swooping" && c.y < L.playRoofTopY + 2) drawCrow(g, c);
     }
 
-    drawStreet(g, 202);
+    drawStreet(g, L.streetY);
 
-    // Big foreground Mamak stall awning/posts (full-res Uncle stands cleanly in front of this!)
-    return drawMamakStall(g, WORLD_W / 2, 234, globalTime, true);
+    // Foreground Mamak stall awning/posts
+    return drawMamakStall(g, L.playStallCx, L.playGroundY, globalTime, true, L.playStallW);
   }
 
   function renderFirstPersonFg(g, layout) {
-    // Comic shock rays & sweat drops around Uncle's giant pop-out eyeballs!
+    const L = getLayout();
     if (uncle.mode === "shocked") {
-      drawUncleShockFX(g, WORLD_W / 2, 168, uncle.shockTime || 0);
+      drawUncleShockFX(g, L.playStallCx, L.playGroundY - 66, uncle.shockTime || 0);
     }
 
     if (layout) drawMamakCounter(g, layout, globalTime);
 
-    // Airborne Roti Canai
     drawRotiCanai(g, roti);
 
-    // Foreground & falling/fading/escaping crows
     for (const c of crows) {
-      if (!(c.state === "swooping" && c.y < 126)) drawCrow(g, c);
+      if (!(c.state === "swooping" && c.y < L.playRoofTopY + 2)) drawCrow(g, c);
     }
   }
 
@@ -3582,71 +3687,126 @@ window.PixelArt = {
 
   function renderHUD(c) {
     // Top-left: selected character portrait + 3 pixel hearts
-    drawScreenPixelBox(c, 16, 14, 218, 72, "rgba(32, 18, 28, 0.9)", "#120810", "#f5c242");
+    drawScreenPixelBox(c, 14, 14, 218, 72, "rgba(32, 18, 28, 0.9)", "#120810", "#f5c242");
     const pImg = portraitImgs[selectedChar];
     if (pImg && pImg.complete && pImg.naturalWidth > 0) {
       c.save();
       c.imageSmoothingEnabled = true;
       c.imageSmoothingQuality = "high";
-      c.drawImage(pImg, 24, 22, 56, 56);
+      c.drawImage(pImg, 22, 22, 56, 56);
       c.restore();
       c.imageSmoothingEnabled = false;
     }
-    // Draw 3 pixel hearts cleanly scaled on HUD
-    wCtx.save();
     for (let i = 0; i < 3; i++) {
-      // Blit tiny heart directly onto screen canvas at crisp 3x scale
-      drawScreenPixelHeart(c, 92 + i * 44, 34, i < hearts);
+      drawScreenPixelHeart(c, 90 + i * 44, 34, i < hearts);
     }
-    wCtx.restore();
 
-    // Bottom-left: Score & Best Score (keeps top-center sky 100% open for diving crows!)
-    drawScreenPixelBox(c, 16, 462, 204, 62, "rgba(32, 18, 28, 0.9)", "#120810", "#f5c242");
-    drawPixelText(c, `${t("score")}: ${score}`, 118, 489, "bold 20px monospace", "#ffe88c", "#120810", "center");
-    drawPixelText(c, `${t("best")}: ${bestScore}`, 118, 512, "bold 14px monospace", "#f7cfa0", "#120810", "center");
+    // Bottom-left: Score & Best Score (keeps top sky 100% open for diving crows!)
+    const scoreW = isPortrait ? 196 : 204;
+    const scoreY = canvas.height - 76;
+    const scoreCx = 14 + Math.round(scoreW / 2);
+    drawScreenPixelBox(c, 14, scoreY, scoreW, 62, "rgba(32, 18, 28, 0.9)", "#120810", "#f5c242");
+    drawPixelText(c, `${t("score")}: ${score}`, scoreCx, scoreY + 27, "bold 20px monospace", "#ffe88c", "#120810", "center");
+    drawPixelText(c, `${t("best")}: ${bestScore}`, scoreCx, scoreY + 50, "bold 14px monospace", "#f7cfa0", "#120810", "center");
 
     if (combo > 1 && state === "PLAYING") {
-      drawPixelText(c, t("combo", combo), 118, 448, "bold 18px monospace", "#ffde59", "#1a0c12", "center");
+      drawPixelText(c, t("combo", combo), scoreCx, scoreY - 12, "bold 18px monospace", "#ffde59", "#1a0c12", "center");
     }
 
     // Top-right: Mute toggle
-    const muteBtn = { id: "mute", x: 820, y: 14, w: 124, h: 40 };
+    const muteBtn = { id: "mute", x: canvas.width - 138, y: 14, w: 124, h: 42 };
     drawScreenPixelButton(c, muteBtn.x, muteBtn.y, muteBtn.w, muteBtn.h, audio.muted ? t("muted") : t("sound"), "#3b2636", "#fff2c2");
     muteBtn.onClick = () => { audio.toggleMute(); };
     uiButtons.push(muteBtn);
   }
 
   function renderGameOverUI(c) {
-    // Darken background slightly with crisp pixel overlay
-    c.fillStyle = "rgba(18, 9, 18, 0.68)";
+    c.fillStyle = "rgba(18, 9, 18, 0.7)";
     c.fillRect(0, 0, canvas.width, canvas.height);
 
-    drawScreenPixelBox(c, 220, 108, 520, 326, "#2d1b2a", "#120810", "#f5c242");
-    drawPixelText(c, t("gameOverTitle"), 480, 162, "bold 34px monospace", "#ff7866", "#120810", "center");
+    const cx = Math.round(canvas.width / 2);
+    const cy = Math.round(canvas.height / 2);
 
-    // Portrait badge
+    if (isPortrait) {
+      const boxW = Math.min(480, canvas.width - 36);
+      const boxH = 444;
+      const bx = Math.round(cx - boxW / 2);
+      const by = Math.round(cy - boxH / 2);
+      drawScreenPixelBox(c, bx, by, boxW, boxH, "#2d1b2a", "#120810", "#f5c242");
+      drawPixelText(c, t("gameOverTitle"), cx, by + 56, "bold 32px monospace", "#ff7866", "#120810", "center");
+
+      const pImg = portraitImgs[selectedChar];
+      if (pImg && pImg.complete && pImg.naturalWidth > 0) {
+        c.save();
+        c.imageSmoothingEnabled = true;
+        c.imageSmoothingQuality = "high";
+        c.drawImage(pImg, cx - 50, by + 76, 100, 100);
+        c.restore();
+        c.imageSmoothingEnabled = false;
+      }
+
+      drawPixelText(c, `${t("finalScore")}: ${score}`, cx, by + 216, "bold 26px monospace", "#ffe88c", "#120810", "center");
+      drawPixelText(
+        c,
+        isNewBest ? t("newBest", bestScore) : t("bestRecord", bestScore),
+        cx, by + 250, "bold 19px monospace",
+        isNewBest ? "#8cf5a5" : "#f7d6a1", "#120810", "center"
+      );
+      drawPixelText(c, t("crowsShot", crowsShot), cx, by + 280, "bold 17px monospace", "#e8d6eb", "#120810", "center");
+
+      // Big comfortable stacked phone buttons!
+      const pad = 28;
+      const fullW = boxW - pad * 2;
+      const halfW = Math.floor((fullW - 12) / 2);
+      const retry = { id: "retry", x: bx + pad, y: by + 306, w: fullW, h: 56 };
+      const replay = { id: "replay", x: bx + pad, y: by + 372, w: halfW, h: 50 };
+      const change = { id: "change", x: bx + pad + halfW + 12, y: by + 372, w: halfW, h: 50 };
+
+      drawScreenPixelButton(c, retry.x, retry.y, retry.w, retry.h, t("retryBtn"), pointerHoverUI === "retry" ? "#e8543d" : "#c9382b", "#ffe88c");
+      drawScreenPixelButton(c, replay.x, replay.y, replay.w, replay.h, t("replayBtn"), pointerHoverUI === "replay" ? "#4a8a62" : "#326947", "#fff2c2");
+      drawScreenPixelButton(c, change.x, change.y, change.w, change.h, t("changeBtn"), pointerHoverUI === "change" ? "#5b4166" : "#402c4a", "#fff2c2");
+
+      retry.onClick = () => startGameplay();
+      replay.onClick = () => startCutscene();
+      change.onClick = () => {
+        state = "SELECT";
+        audio.setBgmMode("menu");
+        audio.select();
+        updateCursorClass();
+      };
+      uiButtons.push(retry, replay, change);
+      return;
+    }
+
+    const boxW = 520;
+    const boxH = 326;
+    const bx = Math.round(cx - boxW / 2);
+    const by = Math.round(cy - boxH / 2);
+    drawScreenPixelBox(c, bx, by, boxW, boxH, "#2d1b2a", "#120810", "#f5c242");
+    drawPixelText(c, t("gameOverTitle"), cx, by + 54, "bold 34px monospace", "#ff7866", "#120810", "center");
+
     const pImg = portraitImgs[selectedChar];
     if (pImg && pImg.complete && pImg.naturalWidth > 0) {
       c.save();
       c.imageSmoothingEnabled = true;
       c.imageSmoothingQuality = "high";
-      c.drawImage(pImg, 270, 200, 88, 88);
+      c.drawImage(pImg, bx + 50, by + 92, 88, 88);
       c.restore();
       c.imageSmoothingEnabled = false;
     }
 
-    drawPixelText(c, `${t("finalScore")}: ${score}`, 535, 222, "bold 24px monospace", "#ffe88c", "#120810", "center");
+    drawPixelText(c, `${t("finalScore")}: ${score}`, bx + 315, by + 114, "bold 24px monospace", "#ffe88c", "#120810", "center");
     drawPixelText(
       c,
       isNewBest ? t("newBest", bestScore) : t("bestRecord", bestScore),
-      535, 256, "bold 18px monospace",
+      bx + 315, by + 148, "bold 18px monospace",
       isNewBest ? "#8cf5a5" : "#f7d6a1", "#120810", "center"
     );
-    drawPixelText(c, t("crowsShot", crowsShot), 535, 286, "bold 16px monospace", "#e8d6eb", "#120810", "center");
+    drawPixelText(c, t("crowsShot", crowsShot), bx + 315, by + 178, "bold 16px monospace", "#e8d6eb", "#120810", "center");
 
-    const retry = { id: "retry", x: 256, y: 338, w: 144, h: 52 };
-    const replay = { id: "replay", x: 408, y: 338, w: 144, h: 52 };
-    const change = { id: "change", x: 560, y: 338, w: 144, h: 52 };
+    const retry = { id: "retry", x: bx + 36, y: by + 230, w: 144, h: 52 };
+    const replay = { id: "replay", x: bx + 188, y: by + 230, w: 144, h: 52 };
+    const change = { id: "change", x: bx + 340, y: by + 230, w: 144, h: 52 };
 
     drawScreenPixelButton(c, retry.x, retry.y, retry.w, retry.h, t("retryBtn"), pointerHoverUI === "retry" ? "#e8543d" : "#c9382b", "#ffe88c");
     drawScreenPixelButton(c, replay.x, replay.y, replay.w, replay.h, t("replayBtn"), pointerHoverUI === "replay" ? "#4a8a62" : "#326947", "#fff2c2");
@@ -3729,8 +3889,8 @@ window.PixelArt = {
   // Input handling (Mouse, Touch & Keyboard)
   function handleMove(clientX, clientY) {
     const pt = getCanvasPoint(clientX, clientY);
-    aimX = Math.max(0, Math.min(WORLD_W, pt.wx));
-    aimY = Math.max(0, Math.min(WORLD_H, pt.wy));
+    aimX = Math.max(0, Math.min(worldW, pt.wx));
+    aimY = Math.max(0, Math.min(worldH, pt.wy));
 
     pointerHoverUI = null;
     for (const b of uiButtons) {
@@ -3745,8 +3905,8 @@ window.PixelArt = {
   function handleDown(clientX, clientY) {
     audio.unlock();
     const pt = getCanvasPoint(clientX, clientY);
-    aimX = Math.max(0, Math.min(WORLD_W, pt.wx));
-    aimY = Math.max(0, Math.min(WORLD_H, pt.wy));
+    aimX = Math.max(0, Math.min(worldW, pt.wx));
+    aimY = Math.max(0, Math.min(worldH, pt.wy));
 
     // Check UI buttons first (including mute button during PLAYING)
     for (const b of uiButtons) {
@@ -3813,8 +3973,10 @@ window.PixelArt = {
   });
 
   // Main 60 FPS loop with clamped dt
+  syncViewportSize();
   let lastTs = performance.now();
   function loop(ts) {
+    syncViewportSize();
     const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
     lastTs = ts;
     update(dt);
