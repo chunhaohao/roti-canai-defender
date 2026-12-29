@@ -977,12 +977,12 @@ const WORLD_H = 270;
 
 // Metadata for the 6 Q-version characters — intentionally NO character names!
 const CHARACTER_META = [
-  { id: 0, skinColor: "#b8744b", skinDark: "#8c5131", sleeveColor: "#d9a23b", cuffColor: "#b57d24", accentColor: "#ffe494", hipRatio: 0.77 }, // Mustard cardigan
-  { id: 1, skinColor: "#f0b990", skinDark: "#c98b63", sleeveColor: "#6fb8ad", cuffColor: "#4f8f85", accentColor: "#a8f0e4", hipRatio: 0.80 }, // Mint-teal hoodie
-  { id: 2, skinColor: "#f7d1b5", skinDark: "#d49f7d", sleeveColor: "#b392cf", cuffColor: "#8969a6", accentColor: "#e4d1f7", hipRatio: 0.76 }, // Lavender bomber
-  { id: 3, skinColor: "#e09f6c", skinDark: "#b37345", sleeveColor: "#2d6cb5", cuffColor: "#1e4b82", accentColor: "#8cc4ff", hipRatio: 0.77 }, // Cobalt vest
-  { id: 4, skinColor: "#f5ccb0", skinDark: "#cf9976", sleeveColor: "#d65d54", cuffColor: "#a63d35", accentColor: "#ffb5ad", hipRatio: 0.76 }, // Coral jacket
-  { id: 5, skinColor: "#b36c42", skinDark: "#874b29", sleeveColor: "#397a54", cuffColor: "#26573b", accentColor: "#8ce0ae", hipRatio: 0.79 }, // Emerald jacket
+  { id: 0, skinColor: "#b8744b", skinDark: "#8c5131", sleeveColor: "#d9a23b", cuffColor: "#b57d24", accentColor: "#ffe494", hipRatio: 0.77, backWaistCx: 0.630 }, // Mustard cardigan
+  { id: 1, skinColor: "#f0b990", skinDark: "#c98b63", sleeveColor: "#6fb8ad", cuffColor: "#4f8f85", accentColor: "#a8f0e4", hipRatio: 0.80, backWaistCx: 0.694 }, // Mint-teal hoodie
+  { id: 2, skinColor: "#f7d1b5", skinDark: "#d49f7d", sleeveColor: "#b392cf", cuffColor: "#8969a6", accentColor: "#e4d1f7", hipRatio: 0.76, backWaistCx: 0.668 }, // Lavender bomber
+  { id: 3, skinColor: "#e09f6c", skinDark: "#b37345", sleeveColor: "#2d6cb5", cuffColor: "#1e4b82", accentColor: "#8cc4ff", hipRatio: 0.77, backWaistCx: 0.696 }, // Cobalt vest
+  { id: 4, skinColor: "#f5ccb0", skinDark: "#cf9976", sleeveColor: "#d65d54", cuffColor: "#a63d35", accentColor: "#ffb5ad", hipRatio: 0.76, backWaistCx: 0.658 }, // Coral jacket
+  { id: 5, skinColor: "#b36c42", skinDark: "#874b29", sleeveColor: "#397a54", cuffColor: "#26573b", accentColor: "#8ce0ae", hipRatio: 0.79, backWaistCx: 0.622 }, // Emerald jacket
 ];
 
 function px(ctx, x, y, w, h, color) {
@@ -3058,11 +3058,23 @@ window.PixelArt = {
     }
     fgCtx.restore();
 
-    // 3) Composite cleanly onto 960x540 display canvas with locked shake
+    // 3) Composite cleanly onto 960x540 display canvas with locked shake + cutscene zoom-in!
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    // Subtle cinematic zoom-in during final 0.5s of cutscene as protagonist shoulders rifle -> PLAYING
+    let cutZoom = 1;
+    if (state === "CUTSCENE" && cutTime > 6.15) {
+      const zt = Math.min(1, (cutTime - 6.15) / 0.5);
+      cutZoom = 1 + zt * zt * 0.16;
+    }
+
     ctx.save();
+    if (cutZoom > 1) {
+      ctx.translate(canvas.width / 2, canvas.height * 0.48);
+      ctx.scale(cutZoom, cutZoom);
+      ctx.translate(-canvas.width / 2, -canvas.height * 0.48);
+    }
     ctx.translate(shakeX * 2, shakeY * 2);
     // Background pixel layer (2x)
     ctx.drawImage(world, 0, 0, canvas.width, canvas.height);
@@ -3327,29 +3339,138 @@ window.PixelArt = {
     c.restore();
   }
 
+  // Full-body crisp aiming stance for cutscene (replaces crude stick gun!):
+  // Smoothly turns character around into their full-res char_back_N.png upper body (mirrored right
+  // so BOTH HANDS hold the detailed wooden-stock rifle up to their shoulder aiming at the crows!)
+  // seamlessly joined onto their braced pants/shoes from char_N.png!
+  function drawCutsceneAimingStance(c, frontSprite, backSprite, x, footY, targetH, aimAge, meta) {
+    if (!frontSprite || !frontSprite.complete || frontSprite.naturalWidth === 0) return;
+    if (!backSprite || !backSprite.complete || backSprite.naturalWidth === 0) return;
+
+    const hipRatio = meta.hipRatio || 0.77;
+    const waistCx = meta.backWaistCx || 0.66;
+
+    // 0 -> 0.18s: crisp turnaround flip (front shrinks to 0, back pops out facing UP-RIGHT!)
+    const turnDur = 0.18;
+    const fsw = frontSprite.width;
+    const fsh = frontSprite.height;
+    const fScale = targetH / fsh;
+    const fdw = Math.round(fsw * fScale);
+
+    if (aimAge < turnDur * 0.5) {
+      const p = 1 - aimAge / (turnDur * 0.5);
+      c.save();
+      c.translate(Math.round(x), Math.round(footY));
+      c.scale(Math.max(0.15, p), 1.03);
+      drawBackRifle(c, 4, -84, 3.05, true);
+      c.imageSmoothingEnabled = true;
+      c.imageSmoothingQuality = "high";
+      c.drawImage(frontSprite, Math.round(-fdw / 2), -targetH, fdw, targetH);
+      c.imageSmoothingEnabled = false;
+      c.restore();
+      return;
+    }
+
+    // Pop-in settle squash & stretch after turnaround
+    const postT = Math.min(1, (aimAge - turnDur * 0.5) / 0.22);
+    const popX = 0.2 + 0.8 * Math.min(1, postT * 1.4);
+    const settleBounce = Math.sin(postT * Math.PI) * 0.06;
+    const breathe = Math.sin(aimAge * 5) * 1.5;
+
+    // Lower legs from char_N.png in a sturdy braced wide shooting stance
+    const legSplitSrcY = Math.floor(fsh * (hipRatio - 0.02));
+    const legSrcH = fsh - legSplitSrcY;
+    const legDstH = Math.round(legSrcH * fScale);
+    const hipY = -legDstH;
+
+    // Full-res char_back_N.png upper body + raised rifle mirrored RIGHT to aim at crows!
+    const backH = Math.round(targetH * 0.77);
+    const backW = Math.round(backSprite.width * (backH / backSprite.height));
+    // Align waist center of char_back_N cleanly over character center X
+    const backDrawX = Math.round(-backW * waistCx);
+    const backDrawY = Math.round(hipY - backH + 10 + breathe);
+
+    c.save();
+    c.translate(Math.round(x), Math.round(footY));
+    c.scale(popX * (1 + settleBounce), 1 - settleBounce * 0.5);
+
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = "high";
+
+    // Draw braced wide shooting legs (left leg angled slightly back, right leg planted forward)
+    const halfW = Math.floor(fsw * 0.5);
+    const legPartW = Math.round(halfW * fScale);
+    c.save();
+    c.translate(-6, hipY);
+    c.rotate(0.12);
+    c.drawImage(frontSprite, 0, legSplitSrcY, halfW, legSrcH, -legPartW + 6, 0, legPartW, legDstH);
+    c.restore();
+
+    c.save();
+    c.translate(8, hipY);
+    c.rotate(-0.14);
+    c.drawImage(frontSprite, halfW, legSplitSrcY, fsw - halfW, legSrcH, -6, 0, legPartW, legDstH);
+    c.restore();
+
+    // Draw mirrored-right char_back_N.png upper body holding rifle up at shoulder!
+    c.save();
+    c.scale(-1, 1);
+    c.drawImage(backSprite, backDrawX, backDrawY, backW, backH);
+    c.restore();
+
+    c.imageSmoothingEnabled = false;
+
+    // Crisp anime-style golden glint star right at the rifle sight on shoulder lock-in!
+    if (aimAge > 0.14 && aimAge < 0.62) {
+      const gt = (aimAge - 0.14) / 0.48;
+      const glintSize = Math.round(Math.sin(gt * Math.PI) * 18);
+      if (glintSize > 2) {
+        const gx = Math.round(backW * (waistCx - 0.08));
+        const gy = Math.round(backDrawY + backH * 0.07);
+        c.fillStyle = "#fff9b0";
+        c.fillRect(gx - glintSize, gy - 2, glintSize * 2, 4);
+        c.fillRect(gx - 2, gy - glintSize, 4, glintSize * 2);
+        c.fillStyle = "#ffffff";
+        c.fillRect(gx - 4, gy - 4, 8, 8);
+      }
+    }
+
+    c.restore();
+  }
+
   function renderCutsceneUI(c) {
-    // Draw full-resolution protagonist with smooth natural alternating-leg walk cycle
+    // Draw full-resolution protagonist with smooth natural walk -> crisp full-res rifle shouldering!
     const walkProgress = Math.min(1, cutTime / 2.6);
     const charX = Math.round((-40 + walkProgress * 188) * 2);
     const footY = 232 * 2;
-    // Ease walkAmount smoothly down to 0 over the last 0.25s so character settles to a stop naturally
     const walkAmount = cutTime < 2.35 ? 1 : Math.max(0, 1 - (cutTime - 2.35) / 0.25);
     const stridePhase = cutTime * 9.5;
     const pullingRifle = cutTime >= 4.95;
 
     const meta = CHARACTER_META[selectedChar];
-    drawWalkingCharacter(c, charSprites[selectedChar], charX, footY, 152, walkAmount, stridePhase, pullingRifle, meta.hipRatio || 0.77);
+    if (pullingRifle) {
+      drawCutsceneAimingStance(
+        c,
+        charSprites[selectedChar],
+        charBackSprites[selectedChar],
+        charX,
+        footY,
+        152,
+        cutTime - 4.95,
+        meta
+      );
+    } else {
+      drawWalkingCharacter(c, charSprites[selectedChar], charX, footY, 152, walkAmount, stridePhase, false, meta.hipRatio || 0.77);
+    }
 
     // Unmistakable red `!` alert bubble above protagonist!
-    if (cutTime >= 4.35 && cutTime < 5.95) {
+    if (cutTime >= 4.35 && cutTime < 5.15) {
       const pop = cutTime < 4.53 ? -8 : 0;
       const bx = charX - 20;
       const by = 236 + pop;
       drawScreenPixelBox(c, bx, by, 40, 50, "#fff8e0", "#1a0c12", "#e83546");
       c.fillStyle = "#e83546";
-      // Crisp top stem of `!`
       c.fillRect(charX - 4, by + 9, 8, 20);
-      // Crisp dot of `!`
       c.fillRect(charX - 4, by + 33, 8, 8);
     }
 
